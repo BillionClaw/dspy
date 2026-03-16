@@ -173,7 +173,6 @@ class SQLiteCache:
             if row is None:
                 raise KeyError(key)
             conn.execute("UPDATE cache SET last_access = ? WHERE key = ?", (time.time(), key))
-            conn.commit()
         # Deserialize outside the lock: the blob is an immutable bytes object,
         # so decoding it doesn't need synchronization and avoids holding the
         # lock during the (potentially expensive) orjson + pydantic work.
@@ -186,7 +185,6 @@ class SQLiteCache:
             if row is None:
                 return default
             conn.execute("UPDATE cache SET last_access = ? WHERE key = ?", (time.time(), key))
-            conn.commit()
         return _deserialize(row[0])
 
     def __setitem__(self, key: str, value: Any) -> None:
